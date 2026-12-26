@@ -3,10 +3,10 @@
 declare global {
   namespace App {
     // interface Error {}
-    interface Locals { userId: string }
+    interface Locals { userId: string; db: () => import('$lib/server/db').Db }
     // interface PageData {}
     // interface PageState {}
-    // interface Platform {}
+    interface Platform { ctx: { waitUntil(promise: Promise<unknown>): void } }
   }
 }
 

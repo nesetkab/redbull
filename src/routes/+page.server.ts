@@ -1,4 +1,3 @@
-import { db } from "$lib/server/db";
 import { eq, desc, and } from "drizzle-orm";
 import { events } from "$lib/server/db/schema";
 import type { Actions, PageServerLoad } from './$types';
@@ -6,7 +5,7 @@ import { fail } from "@sveltejs/kit";
 import { normalizePick } from "$lib/drinks";
 
 export const load: PageServerLoad = async ({ locals }) => {
-  const allEvents = await db.select().from(events).where(eq(events.userId, locals.userId)).orderBy(desc(events.createdAt), desc(events.id));
+  const allEvents = await locals.db().select().from(events).where(eq(events.userId, locals.userId)).orderBy(desc(events.createdAt), desc(events.id));
   return { events: allEvents };
 };
 
@@ -47,7 +46,7 @@ export const actions: Actions = {
       ...p!,
     }));
 
-    const [created] = await db
+    const [created] = await locals.db()
       .insert(events)
       .values(rows)
       .returning();
@@ -60,7 +59,7 @@ export const actions: Actions = {
     if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) {
       return fail(400, { error: "bad id" });
     }
-    await db.delete(events).where(and(eq(events.id, id), eq(events.userId, locals.userId)));
+    await locals.db().delete(events).where(and(eq(events.id, id), eq(events.userId, locals.userId)));
     return { success: true };
   },
 };
